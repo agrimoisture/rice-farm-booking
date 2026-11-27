@@ -2,14 +2,14 @@
   "name": "稻田農務預約",
   "short_name": "稻田農務",
   "description": "插秧、機器水鴨、灑藥、收割的代耕預約。資料存在你自己的 Google 雲端硬碟。",
-  "start_url": "/",
-  "scope": "/",
+  "start_url": "/rice-farm-booking/",
+  "scope": "/rice-farm-booking/",
   "display": "standalone",
   "background_color": "#1e4634",
   "theme_color": "#1e4634",
   "lang": "zh-Hant",
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    { "src": "/rice-farm-booking/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/rice-farm-booking/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }

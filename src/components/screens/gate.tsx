@@ -2,6 +2,7 @@
 
 import { OauthNote, PrimaryButton, QuietButton, RiceMark, TextInput } from "@/components/bits";
 import { useFarm } from "@/components/farm-context";
+import { MISSING_CLIENT_MESSAGE } from "@/lib/drive";
 import { useState } from "react";
 
 export function GateScreen() {
@@ -33,7 +34,9 @@ export function GateScreen() {
           </section>
           <section className="rounded-3xl border border-white/15 p-4">
             <h2 className="text-lg font-medium">用自己的雲端硬碟</h2>
-            <p className="mt-1 text-sm leading-relaxed text-[#e7efe6]">只要求 drive.file，只碰這個 App 建立或你選擇的檔案。</p>
+            <p className="mt-1 text-sm leading-relaxed text-[#e7efe6]">
+              選填。沒有 OAuth 用戶端 ID 時，上面的示範一樣能用。只要求 drive.file，只碰這個 App 建立或你選擇的檔案。
+            </p>
             <label className="mt-3 grid gap-1 text-sm">
               OAuth 用戶端 ID
               <TextInput
@@ -43,6 +46,7 @@ export function GateScreen() {
                 className="bg-white text-[#1e4634]"
               />
             </label>
+            {!clientId.trim() ? <p className="mt-2 text-xs leading-relaxed text-[#f0d7a0]">{MISSING_CLIENT_MESSAGE}</p> : null}
             {error ? <p className="mt-2 text-sm text-[#f0d7a0]">{error}</p> : null}
             <QuietButton
               className="mt-3 w-full border-white/20 bg-transparent text-[#f7f3ea] hover:bg-white/10"

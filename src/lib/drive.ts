@@ -4,6 +4,15 @@ import type { FarmData } from "./types";
 export const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 export const FOLDER_NAME = "稻田農務預約";
 export const DATA_FILE_NAME = "farm-data.json";
+export const MISSING_CLIENT_MESSAGE =
+  "尚未設定 Google OAuth 用戶端 ID，所以現在不能連雲端硬碟。示範農班不受影響。可把用戶端 ID 貼在這個畫面。正式網址要加進 Google 的「已授權的 JavaScript 來源」，只填 https:// 開頭的網域，不要加路徑。";
+
+function withOriginHint(message: string): string {
+  if (/origin|referrer|unauthorized|idpiframe|access_denied/i.test(message)) {
+    return `${message}。請把這個網站的網址（含 https://，不含路徑）加到 OAuth 用戶端的「已授權的 JavaScript 來源」。示範農班仍可使用。`;
+  }
+  return message;
+}
 
 export class DriveError extends Error {
   status: number;
@@ -93,20 +102,22 @@ function loadScript(src: string): Promise<void> {
 }
 
 export async function requestDriveToken(clientId: string): Promise<string> {
-  if (!clientId.trim()) throw new DriveError("請先填 Google OAuth 用戶端 ID", 0, "");
+  if (!clientId.trim()) throw new DriveError(MISSING_CLIENT_MESSAGE, 0, "");
   await loadScript("https://accounts.google.com/gsi/client");
-  if (!window.google?.accounts?.oauth2) throw new DriveError("Google 登入程式沒有載入", 0, "");
+  if (!window.google?.accounts?.oauth2) {
+    throw new DriveError("Google 登入程式沒有載入。示範農班不受影響。", 0, "");
+  }
   return new Promise((resolve, reject) => {
     const client = window.google!.accounts.oauth2.initTokenClient({
       client_id: clientId.trim(),
       scope: DRIVE_SCOPE,
       callback: (response) => {
         if (response.access_token) resolve(response.access_token);
-        else reject(new DriveError("Google 沒有核發權杖", 401, response.error ?? ""));
+        else reject(new DriveError(withOriginHint("Google 沒有核發權杖"), 401, response.error ?? ""));
       },
       error_callback: (error) => {
         if (error.type === "popup_closed") reject(new DriveError("已取消 Google 登入", 0, ""));
-        else reject(new DriveError(error.message || "Google 登入失敗", 0, error.type ?? ""));
+        else reject(new DriveError(withOriginHint(error.message || "Google 登入失敗"), 0, error.type ?? ""));
       },
     });
     client.requestAccessToken({ prompt: "" });

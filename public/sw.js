@@ -1,8 +1,27 @@
-const CACHE = "rice-ops-v1";
-const PRECACHE = ["/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
+const BASE = "/rice-farm-booking";
+const CACHE = "rice-ops-v3";
+const PRECACHE = [
+  `${BASE}/`,
+  `${BASE}/index.html`,
+  `${BASE}/manifest.webmanifest`,
+  `${BASE}/icon-192.png`,
+  `${BASE}/icon-512.png`,
+];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)));
+  event.waitUntil(
+    caches.open(CACHE).then(async (cache) => {
+      await Promise.all(
+        PRECACHE.map(async (url) => {
+          try {
+            await cache.add(url);
+          } catch {
+            // One missing file should not stop the app from installing.
+          }
+        }),
+      );
+    }),
+  );
   self.skipWaiting();
 });
 
@@ -18,6 +37,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname !== BASE && !url.pathname.startsWith(`${BASE}/`)) return;
   event.respondWith(
     fetch(request)
       .then((response) => {
@@ -31,8 +51,7 @@ self.addEventListener("fetch", (event) => {
         const cached = await caches.match(request);
         if (cached) return cached;
         if (request.mode === "navigate") {
-          const home = await caches.match("/");
-          if (home) return home;
+          return (await caches.match(`${BASE}/`)) || (await caches.match(`${BASE}/index.html`)) || Response.error();
         }
         return new Response("離線且沒有快取", {
           status: 503,

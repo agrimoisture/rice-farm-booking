@@ -13,7 +13,9 @@ npm install
 npm run dev
 ```
 
-瀏覽器打開 [http://localhost:4317](http://localhost:4317)，按「進入示範（不需登入）」。裡面是西螺稻作代耕班的範例：今天兩筆收割搶同一台機器、面積也超過日產能，林秋香還沒過安全採收期，陳水田南片的水鴨排得太早。
+瀏覽器打開 [http://localhost:4317/rice-farm-booking/](http://localhost:4317/rice-farm-booking/)，按「進入示範（不需登入）」。裡面是西螺稻作代耕班的範例：今天兩筆收割搶同一台機器、面積也超過日產能，林秋香還沒過安全採收期，陳水田南片的水鴨排得太早。
+
+手機上的公開網址是 [https://agrimoisture.github.io/rice-farm-booking/](https://agrimoisture.github.io/rice-farm-booking/)。同樣不用登入就能進示範。
 
 右上角可以切換身分。示範 PIN：
 
@@ -41,9 +43,9 @@ npm run dev
 
 ```bash
 npm test          # 面積、產能、安全採收期、鎖定、合併
-npm run dev       # http://localhost:4317
-npm run build     # 靜態檔在 out/
-npm start         # 用靜態伺服器開 out/，同樣是 4317
+npm run dev       # http://localhost:4317/rice-farm-booking/
+npm run build     # 靜態檔在 out/，網址前綴是 /rice-farm-booking/
+npm start         # 用同樣的前綴預覽 out/
 ```
 
 `npm test` 不需要瀏覽器，也不需要 Google。
@@ -65,9 +67,10 @@ npm start         # 用靜態伺服器開 out/，同樣是 4317
    - 範圍只加 `https://www.googleapis.com/auth/drive.file`。不要加 `drive` 或 `drive.readonly`。
 4. 同意畫面若留在「測試中」：只有你加入的測試使用者能登入（最多 100 人），對方會看到應用程式仍在測試的提示。把老闆、操作員、案主的 Gmail 加進測試使用者。
 5. 「憑證」→「建立憑證」→「OAuth 用戶端 ID」→ 應用程式類型選 **網頁應用程式**。
-6. 「已授權的 JavaScript 來源」加上你實際會開的網址，例如：
+6. 「已授權的 JavaScript 來源」只填協定和網域，**不要加路徑**。例如：
    - `http://localhost:4317`
-   - `https://你的網域`
+   - `https://agrimoisture.github.io`
+   - 自訂網域也要各加一筆，例如 `https://farm.example.com`
 7. 這個 App 用 Google Identity Services 直接拿存取權杖，**不用填重新導向 URI**。
 8. 複製用戶端 ID。要使用選擇器時，再建立一把 **API 金鑰**（可限制 HTTP 參照網址只允許你的網域）。
 
@@ -115,16 +118,19 @@ NEXT_PUBLIC_GOOGLE_API_KEY=你的金鑰
 
 `npm run build` 之後的正式版會註冊 Service Worker，把畫面快取下來，可以加到主畫面。`npm run dev` 不快取畫面，避免開發時吃到舊檔；離線「記一筆」在開發模式仍然有效。
 
-## 部署
+## 部署到 GitHub Pages
 
-這是靜態網站，建置完就是 `out/`。Cloudflare Pages、GitHub Pages，或任何能放靜態檔的地方都可以。不需要資料庫主機。
+公開網址是 [https://agrimoisture.github.io/rice-farm-booking/](https://agrimoisture.github.io/rice-farm-booking/)。程式用 `output: "export"`，所有畫面和靜態檔都掛在前綴 `/rice-farm-booking/`。`main` 有推送時，`.github/workflows/pages.yml` 會建置 `out/` 並發布。GitHub Pages 的來源要選 **GitHub Actions**。
 
-- 建置指令：`npm run build`
-- 輸出目錄：`out`
-- 環境變數：`NEXT_PUBLIC_GOOGLE_CLIENT_ID`、`NEXT_PUBLIC_GOOGLE_API_KEY`（可留空，改在設定頁貼）
-- OAuth 的 JavaScript 來源要包含正式網址，而且是 `https://`
+不需要任何密鑰或環境變數。沒有 OAuth 用戶端 ID 時，首頁仍可進入示範；連雲端硬碟的按鈕會說明缺什麼。
 
-本機預覽正式版：
+若之後要在這個網址使用 Google 登入：
+
+- 用戶端 ID 是公開的，可設成 GitHub Actions 的變數 `NEXT_PUBLIC_GOOGLE_CLIENT_ID`（選擇器才需要 `NEXT_PUBLIC_GOOGLE_API_KEY`），並在 workflow 的建置步驟傳進去。改完要重新發布。也可以不設變數，改在每台手機的設定頁貼上。
+- 「已授權的 JavaScript 來源」填 `https://agrimoisture.github.io`。不要寫成 `https://agrimoisture.github.io/rice-farm-booking`，Google 不接受路徑。
+- 不用填重新導向 URI。來源沒加時，只有 Google 登入失敗，示範不受影響。
+
+本機預覽和正式站相同的路徑：
 
 ```bash
 npm run build

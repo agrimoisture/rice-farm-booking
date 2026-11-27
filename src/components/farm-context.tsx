@@ -318,7 +318,8 @@ export function FarmProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
-    void navigator.serviceWorker.register("/sw.js");
+    const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+    void navigator.serviceWorker.register(`${base}/sw.js`, { scope: `${base}/` });
   }, []);
 
   useEffect(() => {
